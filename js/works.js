@@ -17,7 +17,7 @@ export function renderWorks(root, list, gallery, next) {
   root.innerHTML = list.map((w, i) => {
     const n = workImages(w).length, spec = specs(w).map(t => `<span>${t}</span>`).join('');
     return `<figure class="work fi" data-hide-broken><div class="hov">
-      <button class="ph" data-w="${i}" aria-label="${esc(w.title || '작품')} 크게 보기">${img(w.img, w.title || `작품 ${i + 1}`, i === 0)}</button>
+      <button class="ph" data-w="${i}" aria-label="${esc(w.title || '작품')} 크게 보기">${img(w.img, w.alt || w.title || `작품 ${i + 1}`, i === 0)}</button>
       <figcaption>${w.title ? `<button class="tl" data-w="${i}">${esc(w.title)}</button>` : ''}
         ${spec ? `<span class="meta">${spec}</span>` : ''}
         ${n > 1 ? `<span class="cnt">${n} images</span>` : ''}</figcaption>
@@ -26,7 +26,7 @@ export function renderWorks(root, list, gallery, next) {
   root.onclick = e => {
     const b = e.target.closest('[data-w]'); if (!b) return;
     const w = list[+b.dataset.w], cap = workCaption(w);
-    gallery.open(workImages(w).map(src => ({ src, alt: w.title, cap })), 0);
+    gallery.open(workImages(w).map(src => ({ src, alt: w.alt || w.title, cap })), 0);
   };
   reveal(root);
 }

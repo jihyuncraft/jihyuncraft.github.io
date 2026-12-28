@@ -60,7 +60,8 @@ export function renderExhibition(root, n, gallery, next) {
   const coverBtn = `<button class="ph" data-g="${add(cover, n.title)}">${img(cover, n.title, true)}</button>`;
   const posterBtn = n.poster && n.poster !== cover
     ? `<button class="ph poster" data-g="${add(n.poster, n.title + ' 포스터')}" data-hide-broken>${img(n.poster, n.title + ' 포스터')}</button>` : '';
-  const shotHtml = src => `<button class="ph fi" data-g="${add(src, n.title + ' 전시 전경')}" data-hide-broken>${img(src, n.title + ' 전시 전경')}</button>`;
+  let no = 0;
+  const shotHtml = src => { const alt = `${n.title} 전시 전경 ${++no}`; return `<button class="ph fi" data-g="${add(src, alt)}" data-hide-broken>${img(src, alt)}</button>`; };
   const pieceHtml = w => `<figure class="fi" data-hide-broken>
       <button class="ph frame" data-g="${add(w.img, w.cap || n.title, w.cap)}">${img(w.img, w.cap || n.title)}</button>
       ${w.cap ? `<figcaption class="pc">${esc(w.cap)}</figcaption>` : ''}</figure>`;
@@ -77,6 +78,8 @@ export function renderExhibition(root, n, gallery, next) {
       ${pick('sub') ? `<p class="sub">${esc(pick('sub'))}</p>` : ''}
       ${info ? `<p class="info">${info}</p>` : ''}`;
   };
+  /* 만든 사람들: 영문 칸이 비어 있으면 한국어 칸을 쓴다 */
+  const creditsHtml = code => esc((code === 'en' && n.creditsEn?.trim()) || n.credits || '').trim().replace(/\n/g, '<br>');
   const langs = exLangs(n);
 
   root.innerHTML = `
@@ -84,6 +87,7 @@ export function renderExhibition(root, n, gallery, next) {
     ${coverBtn}
     <div class="head" id="exHead">${headHtml(langs[0]?.code)}</div>
     ${langs.length ? `<div class="text" id="exText" lang="${langs[0].code}">${paras(langs[0].text)}</div>` : ''}
+    ${n.credits ? `<p class="credits" id="exCredits">${creditsHtml(langs[0]?.code)}</p>` : ''}
     ${langs.length > 1 ? `<div class="langs" id="exLangs">${langs.map((l, k) =>
       `<button type="button" data-lang="${k}" class="${k ? '' : 'on'}" aria-pressed="${!k}">${l.label}</button>`).join('')}</div>` : ''}
     ${posterBtn}
@@ -96,6 +100,7 @@ export function renderExhibition(root, n, gallery, next) {
       const t = $('#exText', root), l = langs[+lb.dataset.lang];
       t.innerHTML = paras(l.text); t.lang = l.code;
       const h = $('#exHead', root); h.innerHTML = headHtml(l.code); h.lang = l.code;
+      const c = $('#exCredits', root); if (c) { c.innerHTML = creditsHtml(l.code); c.lang = l.code; }
       root.querySelectorAll('#exLangs button').forEach(b => { b.classList.toggle('on', b === lb); b.setAttribute('aria-pressed', b === lb); });
       return;
     }

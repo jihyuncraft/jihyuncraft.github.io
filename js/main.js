@@ -9,11 +9,12 @@ import { renderExList, renderExhibition, nextExhibition } from './exhibitions.js
 import { renderAbout } from './about.js';
 
 let SITE;
+/* 사진 크기표는 없어도 화면이 뜬다(자리만 미리 못 잡는다). 내용과 동시에 받는다 */
+const sizesReady = fetch('/content/sizes.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 try { SITE = await (await fetch('/content/site.json?_=' + Date.now(), { cache: 'no-store' })).json(); }
 catch (e) { console.error('content/site.json 을 불러오지 못했습니다.', e); throw e; }
 
-/* 사진 크기표는 없어도 화면이 뜬다(자리만 미리 못 잡는다) */
-setSizes(await fetch('/content/sizes.json').then(r => r.ok ? r.json() : {}));
+setSizes(await sizesReady);
 
 const gallery = createGallery();
 const home = createHome($('#v-home'), SITE.home.images);
@@ -50,7 +51,11 @@ function setTitle(r) {
     : r.view === 'exhibition' ? SITE.news.items[+r.arg]?.title
     : PAGE_NAMES[r.view];
   document.title = name ? `${name} — JIHYUN KIM` : 'JIHYUN KIM — 금속공예';
+  const h = $('#pageName');   // 전시 상세는 화면에 보이는 h1 이 따로 있다
+  h.hidden = r.view === 'exhibition'; h.textContent = name || 'JIHYUN KIM 김지현, 금속공예';
 }
+
+let first = true;   // 처음 열 때는 초점을 옮기지 않는다
 
 /* 화면 전환 */
 const renderers = {
@@ -74,6 +79,8 @@ startRouter(r => {
   home.play(r.view === 'home');
   renderers[r.view]?.(r);
   setTitle(r);
+  document.body.classList.add('ready');
+  if (first) first = false; else $('#main').focus({ preventScroll: true });   // 낭독기·키보드가 새 화면 처음부터 읽게
 
   $$('.nav a, .cats a').forEach(a => {
     const on = a.dataset.k === r.page || (r.page === 'works' && a.dataset.k === r.arg);

@@ -18,7 +18,7 @@ const DRAFT = `<svg class="draft" viewBox="0 0 1440 900" preserveAspectRatio="xM
 export function createHome(root, images) {
   const many = images.length > 1;
   root.innerHTML = DRAFT +
-    images.map((s, i) => `<div class="slide${i ? '' : ' on'}">${img(s, 'JIHYUN KIM 작품', i === 0)}</div>`).join('') +
+    images.map((s, i) => `<div class="slide${i ? '' : ' on'}">${img(s, `김지현 금속공예 작품 ${i + 1}`, i === 0, '100vw')}</div>`).join('') +
     `<div class="h-bar"><span class="cr">&copy; JIHYUN KIM</span>${many
       ? '<button class="h-pause" type="button"></button><span class="h-count" aria-hidden="true"></span>' : ''}</div>`;
   const slides = [...root.querySelectorAll('.slide')];
@@ -30,7 +30,7 @@ export function createHome(root, images) {
     if (!many) return;
     count.textContent = `${idx + 1} / ${slides.length}`;
     pause.textContent = paused ? 'Play' : 'Pause';
-    pause.setAttribute('aria-label', paused ? '사진 자동 넘김 다시 시작' : '사진 자동 넘김 멈춤');
+    pause.setAttribute('aria-label', paused ? 'Play, 사진 자동 넘김 다시 시작' : 'Pause, 사진 자동 넘김 멈춤');
   };
   /* 사진이 바뀔 때마다 도면을 좌우로 뒤집어 다시 그린다 */
   const redraw = () => {

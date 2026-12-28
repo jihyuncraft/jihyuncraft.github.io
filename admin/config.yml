@@ -9,6 +9,13 @@ backend:
 media_folder: images
 public_folder: /images
 
+# 올리는 사진을 자동으로 줄인다(긴 변 2000px, WebP). 카메라 원본을 그대로 올려도 사이트가 무거워지지 않는다
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image: { format: webp, quality: 86, width: 2000, height: 2000 }
+
 # 관리 화면 UI 한국어
 locale: ko
 
@@ -57,6 +64,7 @@ collections:
                   - { label: 크기, name: size, widget: string, required: false }
                   - { label: 연도, name: year, widget: string, required: false }
                   - { label: 설명, name: desc, widget: text, required: false }
+                  - { label: 사진 설명 (화면에는 안 보임), name: alt, widget: string, required: false, hint: '시각장애인용 낭독기와 이미지 검색이 읽습니다. 예: Joined Surfaces I, 백동과 옻칠 기물' }
               - label: OBJECTS
                 name: objects
                 widget: list
@@ -102,6 +110,8 @@ collections:
                   - { label: 목록에 보일 장소, name: place, widget: string, required: false, hint: '예: 갤러리 완물, 서울. 비우면 전시장을 그대로 씁니다.' }
                   - { label: 소개 글 (한국어), name: text, widget: text, required: false }
                   - { label: 소개 글 (영문), name: textEn, widget: text, required: false, hint: 채우면 소개 글 아래에 KR / EN 버튼이 생깁니다. EN을 누르면 아래 영문 칸들도 함께 바뀌고, 비워 둔 칸은 한국어 그대로 보입니다. }
+                  - { label: 만든 사람들, name: credits, widget: text, required: false, hint: '디자인, 촬영 등. 소개 글 아래에 작게 보입니다.' }
+                  - { label: 만든 사람들 (영문), name: creditsEn, widget: text, required: false }
                   - { label: 부제 (영문), name: subEn, widget: string, required: false }
                   - { label: 전시일 (영문), name: periodEn, widget: string, required: false }
                   - { label: 휴무 (영문), name: closedEn, widget: string, required: false }

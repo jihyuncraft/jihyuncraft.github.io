@@ -7,7 +7,7 @@ export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* 파일 이름에 한글·공백이 있어도 깨지지 않게 */
-export const url = p => esc(encodeURI(p || ''));
+export const url = p => esc(encodeURI(p || '').replace(/,/g, '%2C'));
 
 /* 빈 줄은 문단, 줄바꿈은 <br> */
 export const paras = t => String(t || '').trim().split(/\n\s*\n/).filter(Boolean)
@@ -16,8 +16,19 @@ export const paras = t => String(t || '').trim().split(/\n\s*\n/).filter(Boolean
 /* 사진 태그. 파일이 없으면 data-hide-broken 이 붙은 가장 가까운 묶음을 지운다 */
 let SIZES = {};
 export const setSizes = s => { SIZES = s; };
-export const img = (src, alt, eager = false) =>
-  `<img src="${url(src)}" alt="${esc(alt)}"${SIZES[src] ? ` width="${SIZES[src][0]}" height="${SIZES[src][1]}"` : ''}${eager ? '' : ' loading="lazy"'} decoding="async" onerror="this.closest('[data-hide-broken]')?.remove()">`;
+/* 화면 폭에 맞는 작은 사진(tools/build-images.mjs 가 만든 images/w/ 한 폴더). 없으면 원본만 쓴다 */
+export const variant = (src, w) => '/images/w/' + src.replace(/^\/images\//, '').replace(/\.\w+$/, '')
+  .replace(/\//g, '__').replace(/[^\w.-]/g, c => c.codePointAt(0).toString(16)) + `-${w}.webp`;
+export const sizeOf = src => SIZES[src];
+export const srcsetOf = src => {
+  const s = SIZES[src];
+  return s?.[2]?.length ? [...s[2].map(w => `${url(variant(src, w))} ${w}w`), `${url(src)} ${s[0]}w`].join(', ') : '';
+};
+export const COL = '(min-width:960px) max(400px, min(35vw, 640px)), 90vw';   // 목록·상세의 사진 폭
+export const img = (src, alt, eager = false, sizes = COL) => {
+  const set = srcsetOf(src);
+  return `<img src="${url(src)}"${set ? ` srcset="${set}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${SIZES[src] ? ` width="${SIZES[src][0]}" height="${SIZES[src][1]}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="if(this.srcset){this.srcset='';this.src=this.src}else this.closest('[data-hide-broken]')?.remove()">`;
+};
 
 /* 전시 연도: 입력한 연도가 없으면 전시일의 첫 네 자리 숫자 */
 export const yearOf = n => n.year || ((n.period || '').match(/\d{4}/) || [''])[0];

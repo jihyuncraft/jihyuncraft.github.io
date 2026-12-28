@@ -50,3 +50,20 @@ test('전시 소개 글: 채워진 언어만, 한국어가 먼저', () => {
   assert.deepEqual(exLangs({ text: '가', textEn: 'a', textJa: '日' }).map(l => l.code), ['ko', 'en']);
   assert.deepEqual(exLangs({}), []);
 });
+
+import { readFileSync, existsSync } from 'node:fs';
+import { variant, srcsetOf, setSizes, img } from '../js/util.js';
+const root = new URL('..', import.meta.url);
+test('작은 사진: 만들어 둔 폭만 쓰고, 없으면 원본만 쓴다', () => {
+  assert.equal(variant('/images/a/1.jpg', 640), '/images/w/a__1-640.webp');
+  setSizes({ '/images/a/1.jpg': [2000, 1000, [640]], '/images/a/2.jpg': [500, 300] });
+  assert.equal(srcsetOf('/images/a/1.jpg'), '/images/w/a__1-640.webp 640w, /images/a/1.jpg 2000w');
+  assert.equal(srcsetOf('/images/a/2.jpg'), '');
+  assert.ok(!img('/images/new.webp', '').includes('srcset="'));
+  setSizes({});
+});
+test('site.json 의 모든 사진 파일이 있고, 이미지는 자동 다크모드를 끈 화면에 보인다', () => {
+  const s = readFileSync(new URL('content/site.json', root), 'utf8');
+  for (const [, p] of s.matchAll(/"(\/images\/[^"]+)"/g)) assert.ok(existsSync(new URL('.' + encodeURI(p), root)), p);
+  assert.ok(readFileSync(new URL('index.html', root), 'utf8').includes('content="only light"'));
+});

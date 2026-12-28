@@ -18,7 +18,7 @@ export function createGallery(root = $('#gal')) {
   function open(list, i = 0) {
     if (!list.length) return;
     items = list; lastFocus = document.activeElement;
-    track.innerHTML = list.map((it, k) => `<div class="g-slide">${img(it.src, it.alt || '', Math.abs(k - i) < 2)}</div>`).join('');
+    track.innerHTML = list.map((it, k) => `<div class="g-slide">${img(it.src, it.alt || '', Math.abs(k - i) < 2, '100vw')}</div>`).join('');
     root.classList.toggle('multi', list.length > 1);
     root.hidden = false; hold(true); document.documentElement.style.overflow = 'hidden';
     track.scrollLeft = i * track.clientWidth; show(i);

@@ -22,7 +22,10 @@ export const variant = (src, w) => '/images/w/' + src.replace(/^\/images\//, '')
 export const sizeOf = src => SIZES[src];
 export const srcsetOf = src => {
   const s = SIZES[src];
-  return s?.[2]?.length ? [...s[2].map(w => `${url(variant(src, w))} ${w}w`), `${url(src)} ${s[0]}w`].join(', ') : '';
+  if (!s?.[2]?.length) return '';
+  const set = s[2].map(w => `${url(variant(src, w))} ${w}w`);
+  if (s[2].at(-1) < s[0]) set.push(`${url(src)} ${s[0]}w`);   // 같은 폭이 둘이면 안 된다
+  return set.join(', ');
 };
 export const COL = '(min-width:960px) max(400px, min(35vw, 640px)), 90vw';   // 목록·상세의 사진 폭
 export const img = (src, alt, eager = false, sizes = COL) => {

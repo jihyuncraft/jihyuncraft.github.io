@@ -59,6 +59,8 @@ test('작은 사진: 만들어 둔 폭만 쓰고, 없으면 원본만 쓴다', (
   setSizes({ '/images/a/1.jpg': [2000, 1000, [640]], '/images/a/2.jpg': [500, 300] });
   assert.equal(srcsetOf('/images/a/1.jpg'), '/images/w/a__1-640.webp 640w, /images/a/1.jpg 2000w');
   assert.equal(srcsetOf('/images/a/2.jpg'), '');
+  setSizes({ '/images/a/3.jpg': [1500, 1000, [1080, 1500]] });   // 원본과 폭이 같은 사본이 있으면 원본은 뺀다
+  assert.equal(srcsetOf('/images/a/3.jpg'), '/images/w/a__3-1080.webp 1080w, /images/w/a__3-1500.webp 1500w');
   assert.ok(!img('/images/new.webp', '').includes('srcset="'));
   setSizes({});
 });

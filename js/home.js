@@ -4,12 +4,13 @@ import { img } from './util.js';
 
 const INTERVAL = 5000;
 
-/* 작품의 평면도에서 가져온 선: 겹친 두 원통, 바닥 판, 중심선, 눈금. */
+/* 작품의 평면도에서 가져온 선: 겹친 두 원통, 바닥 판, 중심선, 눈금.
+   원도 path로 그린다. 삼성 인터넷이 circle만 다른 밝기로 바꾼다 */
 const DRAFT = `<svg class="draft" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>
   <path class="d1" d="M0 470H1440"/>
   <path class="d1" d="M720 0V900"/>
-  <circle class="d2" cx="590" cy="470" r="262"/>
-  <circle class="d2" cx="850" cy="470" r="262"/>
+  <path class="d2" d="M852 470a262 262 0 1 1-524 0a262 262 0 1 1 524 0"/>
+  <path class="d2" d="M1112 470a262 262 0 1 1-524 0a262 262 0 1 1 524 0"/>
   <path class="d3" d="M850 470H1250V790H850Z"/>
   <path class="d3" d="M590 208L404 656"/>
   <path class="d3" d="M440 840v-14M500 840v-8M560 840v-8M620 840v-8M680 840v-8M740 840v-14M800 840v-8M860 840v-8M920 840v-8M980 840v-8M1040 840v-14M440 840H1040"/>

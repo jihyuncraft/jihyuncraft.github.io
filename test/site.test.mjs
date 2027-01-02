@@ -67,3 +67,23 @@ test('site.json 의 모든 사진 파일이 있고, 이미지는 자동 다크�
   for (const [, p] of s.matchAll(/"(\/images\/[^"]+)"/g)) assert.ok(existsSync(new URL('.' + encodeURI(p), root)), p);
   assert.ok(readFileSync(new URL('index.html', root), 'utf8').includes('content="only light"'));
 });
+
+test('삼성 인터넷 강제 어둡게: 바뀐 색을 반전하면 원래 색이 된다', () => {
+  // 변환식과 범위: github.com/GUMBOKIM/samsung-forced-dark-mode (MIT, 삼성 인터넷 31.0 실측)
+  const RANGE = { root: [.004, .08], back: [.004, .12], text: [.29, 1] };
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const darken = (h, role) => {
+    const c = rgb(h), y = (.299 * c[0] + .587 * c[1] + .114 * c[2]) / 255, [min, max] = RANGE[role];
+    const m = role === 'text' && y < .85 ? 1 - y : y;
+    return c.map(v => Math.max(0, Math.min(255, v + (min + m * (max - min) - y) * 255)));
+  };
+  const css = readFileSync(new URL('../css/site.css', import.meta.url), 'utf8');
+  const root = css.match(/:root\{[\s\S]*?\n\}/)[0], fix = css.match(/html\.forced-dark\{.*\}/)[0];
+  const token = (s, n) => s.match(new RegExp(`--${n}:(#\\w{6})`))[1];
+  const same = (got, want, name) => got.forEach((v, i) => assert.ok(Math.abs(v - rgb(want)[i]) <= 2, `${name}: ${got} ≠ ${rgb(want)}`));
+  const inverted = c => c.map(v => 255 - v);
+  for (const n of ['ink', 'soft', 'mute', 'lacquer']) same(inverted(darken(token(fix, n), 'text')), token(root, n), n);
+  same(inverted(darken(token(fix, 'bg'), 'back')), token(root, 'bg'), 'bg');
+  same(inverted(darken(css.match(/\.forced-dark body\{background:(#\w{6})/)[1], 'root')), token(root, 'bg'), 'body');
+  for (const [, band] of css.matchAll(/\.forced-dark [^{]*\{[^}]*filter:invert\(1\);background:(#\w{6})/g)) same(darken(band, 'back'), token(root, 'ink'), '검은 띠');
+});

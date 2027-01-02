@@ -1,7 +1,8 @@
 /* Jihyun Kim 사이트 스타일.
    순서: 토큰 → 기본 → 머리·메뉴 → 본문 공통 → 화면별 → 하단 → 크게 보기 → 화면 폭별 배치.
    색·여백 값은 :root 토큰에서 바꾼다. */
-/* 다크모드 자동 변환을 끈다. 켜지면 사진의 곱하기 효과 때문에 작품이 검게 뭉개진다 */
+/* 다크모드 자동 변환을 끈다. 켜지면 사진의 곱하기 효과 때문에 작품이 검게 뭉개진다.
+   삼성 인터넷은 이 선언을 무시하므로 맨 아래 '강제 어둡게 되돌리기'에서 따로 처리한다 */
 :root{
   color-scheme:only light;
   --bg:#efede7;            /* 무광 백동 판재의 따뜻한 회백색 */
@@ -261,6 +262,30 @@ body.is-home footer{display:none}
 
   footer{margin-top:160px;padding:48px var(--pad) 52px var(--col)}
   .g-slide{padding:0 9vw}
+}
+
+/* ---------- 삼성 인터넷의 강제 어둡게 되돌리기 ----------
+   배경은 어둡게, 글자는 밝게, 사진은 70% 밝기로 바뀐 화면을 통째로 반전해 밝은 화면으로 되돌린다.
+   아래 색은 삼성의 변환과 반전을 거치면 :root의 원래 색이 되도록 거꾸로 계산한 값이다(test/site.test.mjs가 확인).
+   :root의 색을 바꾸면 여기도 바꾼다 */
+html.forced-dark{filter:invert(1);--bg:#8d8f95;--ink:#1b2224;--soft:#5b6265;--mute:#878f96;--lacquer:#19565a}
+.forced-dark body{background:#d8dae0}
+/* 사진은 img가 아니라 감싼 틀에서 되돌린다. 그래야 삼성이 사진을 어둡게 한 다음에 걸린다 */
+.forced-dark .photo{filter:brightness(1.425) invert(1)}
+/* 곱하기 효과는 이 브라우저에서 반대로 바뀌므로 끄고, 바탕색을 곱한 결과를 필터로 만든다: 1 - 사진 × 바탕색 × 1.425 */
+.forced-dark :is(.ph,.g-slide) img,.forced-dark .slide{mix-blend-mode:normal}
+.forced-dark :is(.ph,.g-slide,.slide){background:none;
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='-1.336 0 0 0 1 0 -1.324 0 0 1 0 0 -1.291 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#p")}
+.forced-dark .draft{z-index:1;pointer-events:none;opacity:.52}   /* 곱하기가 없으니 선을 사진 위에 얹는다 */
+.forced-dark :is(.draft,.plan){color:#001a55}
+/* 원래 어두운 곳(하단, 열린 메뉴)과 메뉴 버튼은 한 번 더 반전해 어두운 그대로 둔다 */
+.forced-dark footer{filter:invert(1);background:#beb7b5;--ivory-soft:#776d5e}
+.forced-dark body:not(.menu-open) .burger{filter:invert(1)}
+.forced-dark .burger span{background:linear-gradient(currentColor,currentColor)}   /* 단색은 크기에 따라 밝기가 달라진다 */
+@media (max-width:599px){
+  .forced-dark .nav{filter:invert(1);background:#beb7b5;--ivory-soft:#776d5e;--lacquer:#5c1f1b}
+  .forced-dark .menu-open .logo{filter:invert(1)}
+  .forced-dark .menu-open .site::before{content:"";position:absolute;inset:0;z-index:-1;background:#beb7b5;filter:invert(1)}
 }
 
 @media (prefers-reduced-motion:reduce){

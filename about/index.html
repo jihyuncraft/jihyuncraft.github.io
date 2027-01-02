@@ -16,11 +16,29 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"김지현","alternateName":"Jihyun Kim","jobTitle":"Metal craft artist","url":"https://jihyunkimcraft.com/","sameAs":["https://www.instagram.com/j.i__h"]}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 글꼴은 첫 화면을 막지 않게 뒤에서 받는다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#efede7">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add('js')</script>
+<script>
+/* 삼성 인터넷은 화면을 강제로 어둡게 바꾸고도 알려 주지 않는다. 흰 SVG를 캔버스에 그려 어두워졌으면 site.css의 되돌리기를 켠다
+   (감지 방법: github.com/GUMBOKIM/samsung-forced-dark-mode, MIT) */
+if (/SamsungBrowser/.test(navigator.userAgent)) {
+  const check = () => {
+    const i = new Image();
+    i.onload = () => {
+      const c = document.createElement('canvas').getContext('2d');
+      c.drawImage(i, 0, 0, 1, 1);
+      document.documentElement.classList.toggle('forced-dark', c.getImageData(0, 0, 1, 1).data[0] < 250);
+    };
+    i.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23fff'/%3E%3C/svg%3E";
+  };
+  check();
+  document.addEventListener('visibilitychange', () => document.hidden || check());
+}
+</script>
 <link rel="stylesheet" href="/css/site.css">
 <link rel="modulepreload" href="/js/util.js">
 <link rel="modulepreload" href="/js/constants.js">
@@ -69,7 +87,7 @@
   <section class="view exd" id="v-exhibition" hidden></section>
 
   <section class="view about" id="v-about" hidden>
-    <img id="aboutImg" alt="김지현 작업실">
+    <div class="photo"><img id="aboutImg" alt="김지현 작업실"></div>
     <div class="langs" id="aboutLangs">
       <button data-lang="ko">KR</button><button data-lang="en">EN</button>
     </div>
